@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Receipt Auto-Fill</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="aurora-bg">
+        <div class="aurora-1"></div>
+        <div class="aurora-2"></div>
+        <div class="aurora-3"></div>
+        <div class="aurora-4"></div>
+    </div>
+    <div class="noise-overlay"></div>
+
+    <main class="container dashboard-container">
+        <header class="header dashboard-header">
+            <div>
+                <h1>Receipt <span class="highlight">History</span></h1>
+                <p>View all your previously extracted receipts.</p>
+            </div>
+            <a href="/" class="btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Scanner
+            </a>
+        </header>
+
+        {% if receipts %}
+        <div class="receipt-grid">
+            {% for receipt in receipts %}
+            <div class="receipt-card glass-panel">
+                <div class="receipt-card-header">
+                    <div>
+                        <h3 class="merchant-name">{{ receipt.merchant_name or 'Unknown Merchant' }}</h3>
+                        <span class="receipt-date">{{ receipt.date or 'Unknown Date' }}</span>
+                    </div>
+                    <button class="btn-delete" data-id="{{ receipt.id }}" title="Delete Receipt">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="receipt-card-body">
+                    <div class="amount-display">
+                        <span class="currency">{{ receipt.currency or '' }}</span>
+                        <span class="amount">{{ receipt.total_amount or '0.00' }}</span>
+                    </div>
+                </div>
+                <div class="receipt-card-footer">
+                    <span class="scanned-time">Scanned: {{ receipt.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state glass-panel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h2>No receipts found</h2>
+            <p>You haven't scanned any receipts yet. Head back to the scanner to get started!</p>
+            <a href="/" class="btn-primary mt-4">Go to Scanner</a>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const deleteButtons = document.querySelectorAll('.btn-delete');
+            
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const id = button.getAttribute('data-id');
+                    if (!confirm('Are you sure you want to delete this receipt?')) return;
+                    
+                    try {
+                        const response = await fetch(`/api/receipts/${id}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        if (response.ok) {
+                            const card = button.closest('.receipt-card');
+                            card.classList.add('fade-out');
+                            setTimeout(() => {
+                                card.remove();
+                                // Check if there are no more cards to show empty state
+                                const grid = document.querySelector('.receipt-grid');
+                                if (grid && grid.children.length === 0) {
+                                    location.reload(); // Quick way to show empty state
+                                }
+                            }, 400); // Wait for fade-out animation
+                        } else {
+                            alert('Failed to delete receipt.');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('An error occurred while deleting.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

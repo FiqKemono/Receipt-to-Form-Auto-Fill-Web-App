@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Receipt Auto-Fill | Premium</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="aurora-bg">
+        <div class="aurora-1"></div>
+        <div class="aurora-2"></div>
+        <div class="aurora-3"></div>
+        <div class="aurora-4"></div>
+    </div>
+    <div class="noise-overlay"></div>
+
+    <main class="container">
+        <header class="header dashboard-header">
+            <div>
+                <h1>Receipt <span class="highlight">Scanner</span></h1>
+                <p>Upload your receipt and let AI extract the details instantly.</p>
+            </div>
+            <a href="/dashboard" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem;">
+                View History
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+        </header>
+
+        <div class="app-wrapper">
+            <!-- Upload Section -->
+            <section class="upload-section glass-panel">
+                <div class="upload-area" id="dropZone">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="upload-icon">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="upload-text">Drag & drop a receipt image here</p>
+                        <p class="upload-subtext">or click to browse</p>
+                    </div>
+                    <div id="imagePreviewContainer" class="hidden">
+                        <img id="imagePreview" src="" alt="Receipt Preview">
+                        <div class="scanner-laser hidden" id="scannerLaser"></div>
+                        <button id="removeImageBtn" class="btn-icon">×</button>
+                    </div>
+                </div>
+
+                <button id="extractBtn" class="btn-primary" disabled>
+                    <span class="btn-text">Extract Information</span>
+                    <div class="loader hidden"></div>
+                </button>
+            </section>
+
+            <!-- Form Section -->
+            <section class="form-section glass-panel">
+                <h2>Extracted Details</h2>
+                <form id="receiptForm">
+                    <div class="form-group">
+                        <label for="merchant_name">Merchant Name</label>
+                        <input type="text" id="merchant_name" name="merchant_name" placeholder="E.g., Starbucks"
+                            required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="date">Date</label>
+                            <input type="text" id="date" name="date" placeholder="YYYY-MM-DD" required>
+                        </div>
+                        <div class="form-group half">
+                            <label for="currency">Currency</label>
+                            <input type="text" id="currency" name="currency" placeholder="USD, EUR, MYR..." required>
+                        </div>
+                    </div>
+
+                    <div class="form-group amount-group">
+                        <label for="total_amount">Total Amount</label>
+                        <div class="input-with-icon">
+                            <span class="currency-symbol">$</span>
+                            <input type="text" id="total_amount" name="total_amount" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-success">
+                        Submit Data
+                    </button>
+                </form>
+
+                <div id="successMessage" class="success-message hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>Successfully saved to database!</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal hidden">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
